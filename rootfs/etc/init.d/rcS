@@ -1,0 +1,326 @@
+#!/bin/sh
+#	$Id: rcS,v 1.7 2007/10/25 21:58:06 jwessel Exp $
+# This is a minmal rcS file for target startup
+# Make sure that /proc is mounted.
+pct
+mount -a
+
+#
+#	Assign an address to the loopback device.
+#
+PATH=/sbin:/bin:/usr/sbin:/usr/bin
+LD_LIBRARY_PATH=./Lib
+runlevel=S
+prevlevel=N
+umask 000
+export PATH runlevel prevlevel LD_LIBRARY_PATH
+
+START_WAN_EXCP_LOG=/userconfig/db_excp/start_and_wan_operate.txt
+#
+#	Source defaults.
+#
+. /etc/default/rcS
+export VERBOSE
+
+. /etc/default/S00tagparam
+
+#
+#	Trap CTRL-C &c only in this shell so we can interrupt subprocesses.
+#
+trap ":" INT QUIT TSTP
+
+#
+#	check and mount /userconfig
+#
+. /etc/default/S01userconfig
+
+# Added by Jack.Tam on 2021-04-20. For custom directory functions.
+#	check and mount /customdir
+#
+. /etc/default/S01customdir
+# End of add.
+
+./etc/default/S01GN25L95_datas
+#
+#	Call all parts in order.
+#
+for i in /etc/rcS.d/S??*
+do
+	# Ignore dangling symlinks for now.
+	[ ! -f "$i" ] && continue
+
+	case "$i" in
+		*.sh)
+			# Source shell script for speed.
+			(
+				trap - INT QUIT TSTP
+				set start
+				. $i
+			)
+			;;
+		*)
+			# No sh extension, so fork subprocess.
+			$i start
+
+			;;
+	esac
+done
+
+#
+# Create log flag file
+#
+if [ ! -f /userconfig/cfg/flag_usrfs ]; then
+	echo `ls -l /userconfig/`  
+	echo `date` > /userconfig/cfg/flag_usrfs
+fi
+
+#
+# Resume default configuration file
+# 0 - Default, 1 - Russia, 2 - Lithuania, 3 - Romania, 4 - Singapore
+#
+USR_DB_CFG_TYPE_MAX=300
+USR_DB_DEFAULT_CFG_XML=/userconfig/cfg/db_default_cfg.xml
+USR_DB_USER_CFG_XML=$USR_DB_USER_CFG_XML
+USR_DB_BACKUP_CFG_XML=/userconfig/cfg/db_backup_cfg.xml
+USR_CFG_TYPE_FILE=/userconfig/flag_type
+USR_DB_MKCURRENT_DEFAULT_CFG_XML=/userconfig/cfg/db_mkcurrent_cfg.xml
+
+### ������
+#ETC_DB_DEFAULT_CFG_XML=/etc/db_default_cfg.xml
+ETC_DB_RUSSIA_CFG_XML=/etc/db_default_Russia_cfg.xml
+ETC_DB_LITHUANIA_CFG_XML=/etc/db_default_Lithuania_cfg.xml
+ETC_DB_ROMANIA_CFG_XML=/etc/db_default_Romania_cfg.xml
+ETC_DB_SINGAPORE_CFG_XML=/etc/db_default_Singapore_cfg.xml
+
+### ������, ���ա��½������ϵ��š��Ĵ����������Ϻ������졢���������ա�ɽ�����㶫
+ETC_DB_JIANGSU_CFG_XML=/etc/db_default_Jiangsu_cfg.xml
+ETC_DB_XINJIANG_CFG_XML=/etc/db_default_Xinjiang_cfg.xml
+ETC_DB_HAINANDIANXIN_CFG_XML=/etc/db_default_Hainandianxin_cfg.xml
+ETC_DB_SICHUAN_CFG_XML=/etc/db_default_Sichuan_cfg.xml
+ETC_DB_HUBEI_CFG_XML=/etc/db_default_Hubei_cfg.xml
+ETC_DB_SHANGHAI_CFG_XML=/etc/db_default_Shanghai_cfg.xml
+ETC_DB_CHONGQING_CFG_XML=/etc/db_default_Chongqing_cfg.xml
+ETC_DB_BEIJING_CFG_XML=/etc/db_default_Beijing_cfg.xml
+ETC_DB_ANHUI_CFG_XML=/etc/db_default_Anhui_cfg.xml
+ETC_DB_SHANDONG_CFG_XML=/etc/db_default_Shandong_cfg.xml
+ETC_DB_GUANGDONG_CFG_XML=/etc/db_default_Guangdong_cfg.xml
+ETC_DB_SUZHOU_CFG_XML=/etc/db_default_Suzhou_cfg.xml
+
+ETC_DB_GUIZHOU_CFG_XML=/etc/db_default_Guizhou_cfg.xml
+ETC_DB_SHANXI2_CFG_XML=/etc/db_default_Shanxi2_cfg.xml
+ETC_DB_HEBEI_CFG_XML=/etc/db_default_Hebei_cfg.xml
+ETC_DB_NINGXIA_CFG_XML=/etc/db_default_Ningxia_cfg.xml
+ETC_DB_GUANGXI_CFG_XML=/etc/db_default_Guangxi_cfg.xml
+ETC_DB_JIANGXI_CFG_XML=/etc/db_default_Jiangxi_cfg.xml
+ETC_DB_GANSU_CFG_XML=/etc/db_default_Gansu_cfg.xml
+ETC_DB_QINGHAI_CFG_XML=/etc/db_default_Qinghai_cfg.xml
+ETC_DB_XIAN_CFG_XML=/etc/db_default_Xian_cfg.xml
+ETC_DB_LIAONING_CFG_XML=/etc/db_default_Liaoning_cfg.xml
+ETC_DB_JILIN_CFG_XML=/etc/db_default_Jilin_cfg.xml
+ETC_DB_NEIMENG_CFG_XML=/etc/db_default_Neimeng_cfg.xml
+ETC_DB_HENAN_CFG_XML=/etc/db_default_Henan_cfg.xml
+
+ETC_DB_SHANXI_CFG_XML=/etc/db_default_Shanxi_cfg.xml
+ETC_DB_TIANJIN_CFG_XML=/etc/db_default_Tianjin_cfg.xml
+ETC_DB_FUJIAN_CFG_XML=/etc/db_default_Fujian_cfg.xml
+ETC_DB_ZHEJIANG_CFG_XML=/etc/db_default_Zhejiang_cfg.xml
+ETC_DB_YUNNAN_CFG_XML=/etc/db_default_Yunnan_cfg.xml
+ETC_DB_XIZANG_CFG_XML=/etc/db_default_Xizang_cfg.xml
+ETC_DB_HEILONGJIANG_CFG_XML=/etc/db_default_Heilongjiang_cfg.xml
+ETC_DB_HAINANDIANXIN_CFG_XML=/etc/db_default_Hainandianxin_cfg.xml
+
+# Added by Jack.Tam on 2021-07-14. For custom directory functions.
+CUSTOM_DB_DEFAULT_CFG_DIR=/customdir/cfg
+if [ -d "$CUSTOM_DB_DEFAULT_CFG_DIR" ]; then
+	cp -rf $CUSTOM_DB_DEFAULT_CFG_DIR/*  /etc/
+fi
+# End of add.
+
+#zxj add for EPON&GPON�汾��һ����Ҫ����ponģʽ��̬����Ԥ�����ļ�
+PON_MODE_FILE=/proc/capability/ponmode
+pon_mode=`cat $PON_MODE_FILE | grep 'ponmode' | sed -e 's/^ponmode: /\1/'`
+if [ -n "$pon_mode" ] ; then
+	if [ $pon_mode -eq 8 ]; then
+
+		ETC_DB_DEFAULT_CFG_XML=/etc/gponcfg/db_default_cfg.xml
+
+	else
+		if [ $pon_mode -eq 4 ] ; then
+
+		ETC_DB_DEFAULT_CFG_XML=/etc/eponcfg/db_default_cfg.xml
+			
+		else
+			echo "/proc/capability/ponmode read Error, db_default_cfg.xml unfind!"
+		fi
+	fi
+else
+	echo "/proc/capability/ponmode read failed! db_default_cfg.xml unfind!"
+
+fi
+
+
+ETC_DB_REGIONCODE=/etc/init.d/regioncode
+
+copy_CFGFILE_by_REGIONCODE() {
+
+	regioncode=$1	
+	regionname=`busybox awk -F: -v regioncode="$regioncode" '$1==regioncode {print $2}' $ETC_DB_REGIONCODE`		
+	echo "==================================================================="	
+	echo "region code:$regioncode"	
+	echo "region name:$regionname"			
+	
+	#zxj add for EPON&GPON�汾��һ����Ҫ����ponģʽ��̬����Ԥ�����ļ�
+
+	pon_mode=`cat $PON_MODE_FILE | grep 'ponmode' | sed -e 's/^ponmode: /\1/'`
+	if [ -n "$pon_mode" ] ; then
+		if [ $pon_mode -eq 8 ]; then
+  	
+ 			ETC_DB_CFG_XML=/etc/gponcfg/db_default_${regionname}_cfg.xml	  
+  		else
+  		if [ $pon_mode -eq 4 ] ; then
+ 	    		ETC_DB_CFG_XML=/etc/eponcfg/db_default_${regionname}_cfg.xml	
+ 			
+  		else
+  			echo "/proc/capability/ponmode read Error, db_default_cfg.xml unfind!"
+  		fi
+  		fi
+	else
+	  echo "/proc/capability/ponmode read failed! db_default_cfg.xml unfind!"
+  
+	fi
+  
+#	ETC_DB_CFG_XML=/etc/db_default_${regionname}_cfg.xml	
+	if [ -f "$ETC_DB_CFG_XML" ]; then		
+		busybox cmp $ETC_DB_CFG_XML $USR_DB_DEFAULT_CFG_XML 1>/dev/null 2>&1
+		if [ $? -ne 0 ]; then
+			echo "USR_DB_DEFAULT_CFG is different from ETC_DB_CFG!"
+			echo "USR_DB_DEFAULT_CFG is different from ETC_DB_CFG!" >> $START_WAN_EXCP_LOG
+		echo "cp $ETC_DB_CFG_XML to $USR_DB_DEFAULT_CFG_XML "		
+		cp -f $ETC_DB_CFG_XML  $USR_DB_DEFAULT_CFG_XML	
+	else	    
+			echo "USER_CFG is same as ETC_CFG, donot need copy"
+		fi
+	else	    
+		echo "current : 0" > $USR_CFG_TYPE_FILE	
+	fi	
+}
+
+if [ ! -f $USR_DB_DEFAULT_CFG_XML ]; then
+  cp -f $ETC_DB_DEFAULT_CFG_XML $USR_DB_DEFAULT_CFG_XML
+  echo "  $USR_DB_DEFAULT_CFG_XML not found" >> $START_WAN_EXCP_LOG
+  if [ -f $USR_DB_BACKUP_CFG_XML ]; then
+	echo "  $USR_DB_BACKUP_CFG_XML found, deleted"
+	echo "  $USR_DB_BACKUP_CFG_XML found, deleted" >> $START_WAN_EXCP_LOG
+    rm -f $USR_DB_BACKUP_CFG_XML
+  fi
+fi
+
+if [ ! -f $USR_CFG_TYPE_FILE ]; then
+	echo "current : 0" > $USR_CFG_TYPE_FILE
+		echo "$USR_CFG_TYPE_FILE not found current : 0" >> $START_WAN_EXCP_LOG
+	cp -f $ETC_DB_DEFAULT_CFG_XML $USR_DB_DEFAULT_CFG_XML
+else
+	idx=`cat $USR_CFG_TYPE_FILE | grep 'current' | sed -e 's/^current \: /\1/'`
+	if [ -n "$idx" ]; then
+	
+	copy_CFGFILE_by_REGIONCODE $idx
+	
+	if [ $idx -gt $USR_DB_CFG_TYPE_MAX ]; then
+		echo "current : 0" > $USR_CFG_TYPE_FILE
+			echo "$idx > $USR_DB_CFG_TYPE_MAX" >> $START_WAN_EXCP_LOG
+		echo "  Warning: $idx unsupported, using default setting"
+	fi
+	else
+	echo "current : 0" > $USR_CFG_TYPE_FILE
+		echo "$idx is not number" >> $START_WAN_EXCP_LOG
+	fi
+	
+	idx=`cat $USR_CFG_TYPE_FILE | grep 'current' | sed -e 's/^current \: /\1/'`
+	if [ $idx -eq 0 ]; then
+		busybox cmp $ETC_DB_DEFAULT_CFG_XML $USR_DB_DEFAULT_CFG_XML 1>/dev/null 2>&1
+		if [ $? -ne 0 ]; then
+			echo "USR_DB_DEFAULT_CFG is different from ETC_DB_CFG 2 !" >> $START_WAN_EXCP_LOG
+			echo "cp $ETC_DB_DEFAULT_CFG_XML to $USR_DB_DEFAULT_CFG_XML "		
+				if [ ! -f $USR_DB_MKCURRENT_DEFAULT_CFG_XML ]; then
+	cp -f $ETC_DB_DEFAULT_CFG_XML $USR_DB_DEFAULT_CFG_XML
+				fi
+		else
+			if [ ! -f $USR_DB_MKCURRENT_DEFAULT_CFG_XML ]; then
+			echo "USER_CFG is same as ETC_CFG, donot need copy"
+			else
+				cp -f $USR_DB_MKCURRENT_DEFAULT_CFG_XML $USR_DB_DEFAULT_CFG_XML
+				echo "USER_CFG is same as ETC_CFG, mkcurrent need copy 1"
+			fi
+		fi
+	fi
+fi
+echo "  Database default setting is [`cat $USR_CFG_TYPE_FILE`]"
+
+#
+# copy some files to /var/tmp/linux-igd, used by UPNP and SNTP
+#
+mkdir -p /var/tmp/linux-igd
+cp -f  /etc/gatedesc.skl     /var/tmp/linux-igd/gatedesc.skl
+cp -f  /etc/gateinfoSCPD.xml /var/tmp/linux-igd/gateinfoSCPD.xml
+cp -f  /etc/gateicfgSCPD.xml /var/tmp/linux-igd/gateicfgSCPD.xml
+cp -f  /etc/gateconnSCPD.xml /var/tmp/linux-igd/gateconnSCPD.xml
+
+#
+# auto-start cspd
+#
+
+chmod 777 -R /var
+
+chmod a+w /mnt
+#
+#dbus and glib libs
+#
+
+#
+# auto-start dbus
+#
+
+echo "*****************pc start********************"
+echo 5000 > /proc/sys/vm/min_free_kbytes
+echo "*****************echo 5000 > /proc/sys/vm/min_free_kbytes********************"
+pc&
+
+#
+# hostname
+#
+hostname "alienwolfx"
+echo "hosts: files dns" > /etc/nsswitch.conf
+
+mkdir /var/lock
+
+# add su common user permission
+chmod 4755 /bin/busybox
+
+# libgmp for strongswan
+# ln -sf /lib/libgmp.so /lib/libgmp.so.10
+ln -s /etc/local/sbin/ipsec /bin/ipsec 
+
+pct
+
+# Way to allow Telnet on LAN in srvcntrl, but not on WAN.  
+# This is a workaround for the fact that the srvcntrl rules 
+# are not loaded until after rcS has completed.  
+# This will wait for the rules to be loaded, then add 
+# the ACCEPT rule if it is not already present.
+
+(
+	attempt=0
+	while [ "$attempt" -lt 300 ]; do
+		if /bin/iptables -C srvcntrl -p tcp -i br0 --dport 23 -j DROP >/dev/null 2>&1; then
+			if ! /bin/iptables -C srvcntrl -p tcp -i br0 --dport 23 -j ACCEPT >/dev/null 2>&1; then
+				if ! /bin/iptables -I srvcntrl 1 -p tcp -i br0 --dport 23 -j ACCEPT; then
+					echo "Failed to allow Telnet on LAN in srvcntrl" >&2
+				fi
+			fi
+			exit
+		fi
+		attempt=$((attempt + 1))
+		sleep 1
+	done
+	echo "Timed out waiting for pc's Telnet DROP rule in srvcntrl" >&2
+) &
